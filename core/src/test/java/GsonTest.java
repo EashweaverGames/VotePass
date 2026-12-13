@@ -1,4 +1,4 @@
-import com.artformgames.plugin.votepass.api.data.request.RequestAnswer;
+import com.eashweaver.plugin.votepass.api.data.request.RequestAnswer;
 import com.google.common.reflect.TypeToken;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;

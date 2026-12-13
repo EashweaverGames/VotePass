@@ -1,5 +1,5 @@
-import com.artformgames.plugin.votepass.core.utils.TimeStringUtils;
-import com.artformgames.plugin.votepass.game.ui.RequestIconInfo;
+import com.eashweaver.plugin.votepass.core.utils.TimeStringUtils;
+import com.eashweaver.plugin.votepass.game.ui.RequestIconInfo;
 import org.junit.Test;
 
 import java.time.Duration;

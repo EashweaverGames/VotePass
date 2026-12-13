@@ -8,9 +8,9 @@
 
 README LANGUAGES [ [**English**](README.md) | [中文](README_CN.md)  ]
 
-![CodeSize](https://img.shields.io/github/languages/code-size/ArtformGames/VotePass)
-[![Download](https://img.shields.io/github/downloads/ArtformGames/VotePass/total)](https://github.com/ArtformGames/VotePass/releases)
-[![Java CI with Maven](https://github.com/ArtformGames/VotePass/actions/workflows/maven.yml/badge.svg?branch=master)](https://github.com/ArtformGames/VotePass/actions/workflows/maven.yml)
+![CodeSize](https://img.shields.io/github/languages/code-size/EashweaverGames/VotePass)
+[![Download](https://img.shields.io/github/downloads/EashweaverGames/VotePass/total)](https://github.com/EashweaverGames/VotePass/releases)
+[![Java CI with Maven](https://github.com/EashweaverGames/VotePass/actions/workflows/maven.yml/badge.svg?branch=master)](https://github.com/EashweaverGames/VotePass/actions/workflows/maven.yml)
 ![Support](https://img.shields.io/badge/Minecraft-Java%201.16--Latest-green)
 
 # **VotePass**
@@ -43,19 +43,19 @@ and be reviewed by all players who have passed.
 - **[Recommend]** Placeholders based on [PlaceholderAPI](https://www.spigotmc.org/resources/6245/) .
 
 For development dependencies, please
-see  [Dependencies](https://github.com/ArtformGames/VotePass/network/dependencies) .
+see  [Dependencies](https://github.com/EashweaverGames/VotePass/network/dependencies) .
 
 ## Extensions
 
 > Have you developed an extension plugin related to this plugin?
-> Welcome to submit your extension plugin in [Issues](https://github.com/ArtformGames/VotePass/issues)
+> Welcome to submit your extension plugin in [Issues](https://github.com/EashweaverGames/VotePass/issues)
 > and we will add it to the list!
 
-### [**VotePass-Mailer**](https://github.com/ArtformGames/VotePass-Mailer)
+### [**VotePass-Mailer**](https://github.com/EashweaverGames/VotePass-Mailer)
 
 Support email notify for VotePass in game servers.
 
-### [**VotePass-QQNotify**](https://github.com/ArtformGames/VotePass-QQNotify)
+### [**VotePass-QQNotify**](https://github.com/EashweaverGames/VotePass-QQNotify)
 
 Support QQ notify for VotePass in lobby servers.
 
@@ -141,7 +141,7 @@ The main command is `/VotePass` or `/vp`.
 ## Configurations
 
 You can find configuration translations
-at [VotePass-Translations](https://github.com/ArtformGames/VotePass-Translations).
+at [VotePass-Translations](https://github.com/EashweaverGames/VotePass-Translations).
 
 ### Plugin Configuration (`config.yml`) .
 
@@ -180,11 +180,11 @@ The source code of this project adopts the [GNU General Public License v3.0](htt
 
 ## Supports
 
-This project is mainly developed by the [Artfrom Games](https://github.com/ArtformGames/) .
+This project is mainly developed by the [Eashweaver Games](https://github.com/EashweaverGames/) .
 
-<img src="https://raw.githubusercontent.com/ArtformGames/.github/master/logo/logo_full.svg" width="317px" height="117px" alt="ArtformGames">
+<img src="https://raw.githubusercontent.com/EashweaverGames/.github/master/logo/logo_full.svg" width="317px" height="117px" alt="EashweaverGames">
 
 Many thanks to Jetbrains for kindly providing a license for us to work on this and other open-source projects.  
 
-[![](https://resources.jetbrains.com/storage/products/company/brand/logos/jb_beam.svg)](https://www.jetbrains.com/?from=https://github.com/ArtformGames/VotePass)
+[![](https://resources.jetbrains.com/storage/products/company/brand/logos/jb_beam.svg)](https://www.jetbrains.com/?from=https://github.com/EashweaverGames/VotePass)
 

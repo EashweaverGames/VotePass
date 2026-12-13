@@ -1,0 +1,225 @@
+package com.eashweaver.plugin.votepass.game.ui.vote;
+
+import cc.carm.lib.configuration.Configuration;
+import cc.carm.lib.easyplugin.gui.GUIItem;
+import cc.carm.lib.easyplugin.gui.GUIType;
+import cc.carm.lib.easyplugin.gui.paged.AutoPagedGUI;
+import cc.carm.lib.mineconfiguration.bukkit.value.ConfiguredMessage;
+import cc.carm.lib.mineconfiguration.bukkit.value.item.ConfiguredItem;
+import com.eashweaver.plugin.votepass.api.data.request.RequestAnswer;
+import com.eashweaver.plugin.votepass.api.data.request.RequestInformation;
+import com.eashweaver.plugin.votepass.api.data.vote.VoteDecision;
+import com.eashweaver.plugin.votepass.core.conf.TextMessages;
+import com.eashweaver.plugin.votepass.game.Main;
+import com.eashweaver.plugin.votepass.game.api.vote.PendingVote;
+import com.eashweaver.plugin.votepass.game.conf.PluginConfig;
+import com.eashweaver.plugin.votepass.game.conf.PluginMessages;
+import com.eashweaver.plugin.votepass.game.listener.CommentListener;
+import com.eashweaver.plugin.votepass.game.ui.GUIUtils;
+import com.eashweaver.plugin.votepass.game.ui.RequestIconInfo;
+import com.eashweaver.plugin.votepass.game.ui.request.RequestAnswerGUI;
+import com.eashweaver.plugin.votepass.game.ui.request.RequestCommentsGUI;
+import com.eashweaver.plugin.votepass.game.user.GameUser;
+import net.md_5.bungee.api.chat.BaseComponent;
+import org.bukkit.Material;
+import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.ClickType;
+import org.bukkit.inventory.ItemStack;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.Map;
+import java.util.Optional;
+
+public class VoteHandleGUI extends AutoPagedGUI {
+
+    public static void open(@NotNull Player player, @NotNull RequestInformation request, @Nullable RequestIconInfo iconInfo) {
+        player.closeInventory();
+        new VoteHandleGUI(player, request, iconInfo).openGUI(player);
+    }
+
+    private final @NotNull Player player;
+    private final @NotNull RequestInformation request;
+    private final @NotNull RequestIconInfo iconInfo;
+
+    public VoteHandleGUI(@NotNull Player player, @NotNull RequestInformation request, @Nullable RequestIconInfo iconInfo) {
+        super(GUIType.FIVE_BY_NINE, CONFIG.TITLE.parseLine(player, request.getID(), request.getUsername()), 19, 25);
+        this.player = player;
+        this.request = request;
+        this.iconInfo = Optional.ofNullable(iconInfo).orElse(RequestIconInfo.of(request));
+        GUIUtils.loadPageIcon(this, player, 18, 26);
+        loadButtons();
+        loadAnswers();
+    }
+
+    public GameUser getVoteData() {
+        return Main.getInstance().getUserManager().get(player.getUniqueId());
+    }
+
+    public PendingVote getPendingVote() {
+        PendingVote vote = getVoteData().getPendingVote();
+        if (vote == null || vote.getRequest().getID() != this.request.getID()) {
+            return getVoteData().createPendingRequest(this.request);
+        } else {
+            return vote;
+        }
+    }
+
+    public void loadButtons() {
+
+        setItem(4, new GUIItem(iconInfo.prepareIcon().get(player)));
+
+        setItem(new GUIItem(CONFIG.ITEMS.APPROVE.get(player, request.getID(), request.getUserDisplayName())) {
+            @Override
+            public void onClick(Player clicker, ClickType type) {
+                getPendingVote().setDecision(VoteDecision.APPROVE);
+                VoteConfirmGUI.open(player, request, VoteDecision.APPROVE, iconInfo);
+            }
+        }, 36, 37, 38, 39);
+
+        setItem(new GUIItem(CONFIG.ITEMS.REJECT.get(player, request.getID(), request.getUserDisplayName())) {
+            @Override
+            public void onClick(Player clicker, ClickType type) {
+                getPendingVote().setDecision(VoteDecision.REJECT);
+                VoteConfirmGUI.open(player, request, VoteDecision.REJECT, iconInfo);
+            }
+        }, 41, 42, 43);
+
+        setItem(new GUIItem(CONFIG.ITEMS.ABSTAIN.get(player, request.getID(), request.getUserDisplayName())) {
+            @Override
+            public void onClick(Player clicker, ClickType type) {
+                getPendingVote().setDecision(VoteDecision.ABSTAIN);
+                VoteConfirmGUI.open(player, request, VoteDecision.ABSTAIN, iconInfo);
+            }
+        }, 44);
+
+        ItemStack commentIcon;
+
+        if (getPendingVote().getComments() == null || getPendingVote().getComments().isBlank()) {
+            commentIcon = CONFIG.ITEMS.NOT_COMMENTED.prepare(request.countCommentedVotes()).get(player);
+        } else {
+            commentIcon = CONFIG.ITEMS.COMMENTED.prepare(request.countCommentedVotes())
+                    .insert("comment", GUIUtils.formatCommentLine(getPendingVote()))
+                    .get(player);
+        }
+
+        setItem(40, new GUIItem(commentIcon) {
+            @Override
+            public void onClick(Player clicker, ClickType type) {
+                if (type == ClickType.LEFT || type == ClickType.SHIFT_LEFT) {
+                    RequestCommentsGUI.open(player, request, iconInfo, VoteHandleGUI.this);
+                } else if (type == ClickType.RIGHT || type == ClickType.SHIFT_RIGHT) {
+                    player.closeInventory();
+                    PluginMessages.COMMENT.START.sendTo(player, request.getID(), request.getUserDisplayName());
+                    CommentListener.startComment(player, getPendingVote());
+                }
+            }
+        });
+
+    }
+
+    public void loadAnswers() {
+        for (Map.Entry<Integer, RequestAnswer> entry : request.getContents().entrySet()) {
+            if (PluginConfig.ANSWERS.HIDDEN.contains(entry.getKey())) continue; // Hidden values
+            RequestAnswer answer = entry.getValue();
+            addItem(new GUIItem(GUIUtils.loadAnswersIcon(player, answer, CONFIG.ITEMS.ANSWER)) {
+                @Override
+                public void onClick(Player clicker, ClickType type) {
+                    player.closeInventory();
+                    PluginMessages.VOTE.VIEWING.sendTo(player, request.getID(), request.getUserDisplayName(), answer.question());
+                    RequestAnswerGUI.open(player, request, answer, CONFIG.BOOK.RETURN.compileLine(player, request.getID()));
+                }
+            });
+        }
+    }
+
+
+    public interface CONFIG extends Configuration {
+
+        ConfiguredMessage<String> TITLE = ConfiguredMessage.asString()
+                .defaults("&a&lHandle Request &7#%(id)")
+                .params("id", "username")
+                .build();
+
+        interface ITEMS extends Configuration {
+
+            ConfiguredItem APPROVE = ConfiguredItem.create()
+                    .defaultType(Material.GREEN_STAINED_GLASS_PANE)
+                    .defaultName("&a&lApprove &fthe request &8#&f%(id)")
+                    .params("id", "username")
+                    .build();
+
+            ConfiguredItem ABSTAIN = ConfiguredItem.create()
+                    .defaultType(Material.GREEN_STAINED_GLASS_PANE)
+                    .defaultName("&e&lAbstain &ffrom voting")
+                    .params("id", "username")
+                    .build();
+
+
+            ConfiguredItem REJECT = ConfiguredItem.create()
+                    .defaultType(Material.RED_STAINED_GLASS_PANE)
+                    .defaultName("&c&lReject &fthe request &8#&f%(id)")
+                    .params("id", "username")
+                    .build();
+
+
+            ConfiguredItem NOT_COMMENTED = ConfiguredItem.create()
+                    .defaultType(Material.PAPER)
+                    .defaultName("&f&lPersonal comments")
+                    .defaultLore(
+                            " ",
+                            "&fThis request now has &E%(amount) &fcomments.",
+                            " ",
+                            "&7&oYou have not commented for this request,",
+                            "&7&oGood comment can help others to make a decision.",
+                            " ",
+                            "&a ▶ Left  click &8|&f View other's comments",
+                            "&a ▶ Right click &8|&f Write your comment"
+                    )
+                    .params("amount")
+                    .build();
+
+            ConfiguredItem COMMENTED = ConfiguredItem.create()
+                    .defaultType(Material.PAPER)
+                    .defaultName("&f&lPersonal comments")
+                    .defaultLore(
+                            " ",
+                            "&fThis request now has &E%(amount) &fcomments.",
+                            " ",
+                            "&7&oYou commented:",
+                            "#comment#",
+                            " ",
+                            "&a ▶ Left  click &8|&f View other's comments",
+                            "&a ▶ Right click &8|&f Edit your comment"
+                    )
+                    .params("amount")
+                    .build();
+
+            ConfiguredItem ANSWER = ConfiguredItem.create()
+                    .defaultType(Material.BOOK)
+                    .defaultName("&7Question: &f%(question)")
+                    .defaultLore(
+                            " ",
+                            "&fThis answer contains &e%(words) &fletters.",
+                            "{  &f&o}#contents#{1}",
+                            "#more-contents#{1}",
+                            " ",
+                            "&a ▶ Click &8|&f View full answer contents"
+                    )
+                    .params("question", "words")
+                    .build();
+
+        }
+
+        interface BOOK extends Configuration {
+
+            ConfiguredMessage<BaseComponent[]> RETURN = TextMessages.create()
+                    .defaults(
+                            "&0All answers have been displayed.",
+                            "[&2&l[Click here]](hover=Click to return to the details page and continue processing related answers. run_command=/votepass handle %(id))&0 to return to the request details page."
+                    ).params("id")
+                    .build();
+
+        }
+    }
+}

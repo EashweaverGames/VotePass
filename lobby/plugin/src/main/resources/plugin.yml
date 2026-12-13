@@ -1,4 +1,4 @@
-main: com.artformgames.plugin.votepass.lobby.Main
+main: com.eashweaver.plugin.votepass.lobby.Main
 name: ${project.name}
 
 version: ${project.version}

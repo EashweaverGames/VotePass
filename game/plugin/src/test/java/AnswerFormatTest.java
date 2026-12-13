@@ -1,4 +1,4 @@
-import com.artformgames.plugin.votepass.game.ui.GUIUtils;
+import com.eashweaver.plugin.votepass.game.ui.GUIUtils;
 import org.junit.Test;
 
 import java.util.List;
